@@ -1,4 +1,5 @@
-﻿using HtmlAgilityPack;
+﻿using System.Text.RegularExpressions;
+using HtmlAgilityPack;
 
 namespace Blazicons.Generating.Internals;
 
@@ -112,9 +113,30 @@ internal class SvgDocument
         }
     }
 
+    /// <summary>
+    /// Removes the id from the root SVG element, unless the SVG itself refers to it. A unique id on each icon prevents
+    /// attribute sets from being shared, and is duplicated on a page whenever an icon is used more than once.
+    /// </summary>
+    public void RemoveUnreferencedRootId()
+    {
+        var id = SvgNode.Attributes["id"]?.Value;
+        if (id is null)
+        {
+            return;
+        }
+
+        var pattern = $@"#{Regex.Escape(id)}(?![\w-])";
+        var isReferenced = id.Length > 0 && Regex.IsMatch(SvgNode.OuterHtml, pattern, RegexOptions.None, RegexTimeout.Default);
+        if (!isReferenced)
+        {
+            SvgNode.Attributes.Remove("id");
+        }
+    }
+
     public void Scrub(bool skipColorScrub = false)
     {
         RemoveComments();
+        RemoveUnreferencedRootId();
         ConvertStylesToAttributes();
         CalculateSvgColorType();
         if (!skipColorScrub)

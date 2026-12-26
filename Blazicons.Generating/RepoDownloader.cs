@@ -1,5 +1,6 @@
 ﻿using System.IO.Compression;
 using System.Text.RegularExpressions;
+using Blazicons.Generating.Internals;
 
 namespace Blazicons.Generating;
 
@@ -85,7 +86,7 @@ public class RepoDownloader
         using var archive = ZipFile.OpenRead(zipFileName);
         var entries = archive.Entries.Where(x =>
             !string.IsNullOrEmpty(x.Name)
-            && Regex.IsMatch(x.FullName.Substring(RepoName.Length + 1 + BranchName.Length +1), entriesFilter));
+            && Regex.IsMatch(x.FullName.Substring(RepoName.Length + 1 + BranchName.Length +1), entriesFilter, RegexOptions.None, RegexTimeout.Default));
 
         var downloadedFiles = new List<string>();
 

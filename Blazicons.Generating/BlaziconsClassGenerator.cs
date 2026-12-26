@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Blazicons.Generating.Internals;
 using CodeCasing;
 
@@ -203,7 +204,7 @@ public static class BlaziconsClassGenerator
 
             foreach (var pattern in patternsList)
             {
-                var regex = new System.Text.RegularExpressions.Regex(pattern);
+                var regex = new Regex(pattern, RegexOptions.None, RegexTimeout.Default);
                 result = regex.Replace(result, string.Empty);
             }
 
