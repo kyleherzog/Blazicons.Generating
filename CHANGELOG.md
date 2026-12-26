@@ -1,6 +1,10 @@
 # Changelog
 These are the list of changes to each version that has been released.
 
+## 4.0
+- [x] Updated Microsoft.VisualStudio.Threading to v18.13.4
+- [x] Updated HtmlAgilityPack to v1.13.2
+
 ## 3.3
 - [x] Fixed issue with color replacement in nested SVG elements
 
