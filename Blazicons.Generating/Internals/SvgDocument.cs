@@ -5,6 +5,9 @@ namespace Blazicons.Generating.Internals;
 
 internal class SvgDocument
 {
+    // Elements whose child whitespace can be rendered, so must be preserved.
+    private static readonly HashSet<string> whitespaceSensitiveElements = new(StringComparer.OrdinalIgnoreCase) { "text", "foreignObject" };
+
     public SvgDocument(string svg)
     {
         Svg = svg;
@@ -133,9 +136,27 @@ internal class SvgDocument
         }
     }
 
+    /// <summary>
+    /// Removes text nodes that consist only of whitespace, such as the indentation between tags. Whitespace within
+    /// elements that render text is preserved.
+    /// </summary>
+    public void RemoveWhitespaceBetweenTags()
+    {
+        var whitespaceNodes = SvgNode.Descendants()
+            .Where(x => x.NodeType == HtmlNodeType.Text
+                && string.IsNullOrWhiteSpace(x.InnerHtml)
+                && !x.Ancestors().Any(a => whitespaceSensitiveElements.Contains(a.Name)))
+            .ToList();
+        foreach (var node in whitespaceNodes)
+        {
+            node.Remove();
+        }
+    }
+
     public void Scrub(bool skipColorScrub = false)
     {
         RemoveComments();
+        RemoveWhitespaceBetweenTags();
         RemoveUnreferencedRootId();
         ConvertStylesToAttributes();
         CalculateSvgColorType();

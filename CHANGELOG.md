@@ -5,6 +5,7 @@ These are the list of changes to each version that has been released.
 - [x] Updated Microsoft.VisualStudio.Threading to v18.13.4
 - [x] Updated HtmlAgilityPack to v1.13.2
 - [x] Removed the `id` attribute from the root SVG element, unless referenced by the SVG itself, so that icons can share attribute sets
+- [x] Removed whitespace between tags in the generated SVG markup
 
 ## 3.3
 - [x] Fixed issue with color replacement in nested SVG elements
