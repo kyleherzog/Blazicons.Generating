@@ -1,9 +1,13 @@
-﻿using HtmlAgilityPack;
+﻿using System.Text.RegularExpressions;
+using HtmlAgilityPack;
 
 namespace Blazicons.Generating.Internals;
 
 internal class SvgDocument
 {
+    // Elements whose child whitespace can be rendered, so must be preserved.
+    private static readonly HashSet<string> whitespaceSensitiveElements = new(StringComparer.OrdinalIgnoreCase) { "text", "foreignObject" };
+
     public SvgDocument(string svg)
     {
         Svg = svg;
@@ -112,9 +116,48 @@ internal class SvgDocument
         }
     }
 
+    /// <summary>
+    /// Removes the id from the root SVG element, unless the SVG itself refers to it. A unique id on each icon prevents
+    /// attribute sets from being shared, and is duplicated on a page whenever an icon is used more than once.
+    /// </summary>
+    public void RemoveUnreferencedRootId()
+    {
+        var id = SvgNode.Attributes["id"]?.Value;
+        if (id is null)
+        {
+            return;
+        }
+
+        var pattern = $@"#{Regex.Escape(id)}(?![\w-])";
+        var isReferenced = id.Length > 0 && Regex.IsMatch(SvgNode.OuterHtml, pattern, RegexOptions.None, RegexTimeout.Default);
+        if (!isReferenced)
+        {
+            SvgNode.Attributes.Remove("id");
+        }
+    }
+
+    /// <summary>
+    /// Removes text nodes that consist only of whitespace, such as the indentation between tags. Whitespace within
+    /// elements that render text is preserved.
+    /// </summary>
+    public void RemoveWhitespaceBetweenTags()
+    {
+        var whitespaceNodes = SvgNode.Descendants()
+            .Where(x => x.NodeType == HtmlNodeType.Text
+                && string.IsNullOrWhiteSpace(x.InnerHtml)
+                && !x.Ancestors().Any(a => whitespaceSensitiveElements.Contains(a.Name)))
+            .ToList();
+        foreach (var node in whitespaceNodes)
+        {
+            node.Remove();
+        }
+    }
+
     public void Scrub(bool skipColorScrub = false)
     {
         RemoveComments();
+        RemoveWhitespaceBetweenTags();
+        RemoveUnreferencedRootId();
         ConvertStylesToAttributes();
         CalculateSvgColorType();
         if (!skipColorScrub)
